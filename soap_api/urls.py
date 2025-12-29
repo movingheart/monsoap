@@ -15,5 +15,5 @@ def soap_entry(request):
     return hello_app(request)
 
 urlpatterns = [
-    path('', soap_entry),          # 访问 /soap/ 就进 SOAP
+    path('hello/', soap_entry),          # 访问 /soap/hello 就进 SOAP
 ]

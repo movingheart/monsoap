@@ -12,4 +12,4 @@ zeep==4.3.2
 ## 项目一：say hello
 
 * 启动命令：`python .\manage.py runserver 0.0.0.0:8001`
-* 查看接口详情：[http://127.0.0.1:8000/services/WSSmCommLower/?wsdl](http://127.0.0.1:8000/services/WSSmCommLower/?wsdl)
+* 查看接口详情：[http://localhost:8001/soap/hello/?wsdl](http://localhost:8001/soap/hello/?wsdl)
