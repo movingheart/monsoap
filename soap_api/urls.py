@@ -1,6 +1,6 @@
 # soap_api/urls.py
 from django.urls import path
-from .views import hello_app, item_app, calculator_app          # 这是 DjangoApplication 实例
+from .views import hello_app, item_app, calculator_app, user_management_app         # 这是 DjangoApplication 实例
 
 # DjangoApplication 自带 __call__(environ, start_response)，
 # 但 Django 的 path() 期望的是 (request, **kwargs) 签名的视图函数。
@@ -27,4 +27,5 @@ urlpatterns = [
     path('hello/', soap_entry),          # 访问 /soap/hello 就进 SOAP
     path('item/', item_entry),          # 访问 /soap/item 就进 Item SOAP
     path('calculator/', calculator_entry),          # 访问 /soap/calculator 就进 Calculator SOAP
+    path('user_management/', user_management_app),          # 访问 /soap/user_management 就进 User Management SOAP
 ]

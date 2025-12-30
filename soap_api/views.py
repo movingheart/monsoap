@@ -5,6 +5,7 @@ from spyne.server.django import DjangoApplication
 from django.views.decorators.csrf import csrf_exempt
 
 from .models import ItemData
+from .models import User, UserList
 
 class ItemService(ServiceBase):
     @rpc(ItemData, _returns=Unicode)
@@ -39,6 +40,70 @@ class CalculatorService(ServiceBase):
         """问候服务"""
         return f"Hello, {name}!"
 
+class UserManagementService(ServiceBase):
+    """用户管理SOAP服务"""
+    
+    # 模拟数据库
+    _users_db = {}
+    _id_counter = 1
+    
+    @rpc(User, _returns=Integer)
+    def create_user(ctx, user):
+        """创建用户"""
+        user_id = UserManagementService._id_counter
+        user.user_id = user_id
+        UserManagementService._users_db[user_id] = {
+            'username': user.username,
+            'email': user.email,
+            'birth_date': user.birth_date,
+            'status': user.status,
+            'type': user.type
+        }
+        UserManagementService._id_counter += 1
+        return user_id
+    
+    @rpc(Integer, _returns=User)
+    def get_user(ctx, user_id):
+        """获取用户"""
+        if user_id not in UserManagementService._users_db:
+            raise ValueError(f"User {user_id} not found")
+        
+        data = UserManagementService._users_db[user_id]
+        return User(
+            user_id=user_id,
+            username=data['username'],
+            email=data['email'],
+            birth_date=data['birth_date'],
+            status=data['status'],
+            type=data['type']
+        )
+    
+    @rpc(Integer, Integer, _returns=UserList)
+    def list_users(ctx, page, page_size):
+        """分页列出用户"""
+        user_ids = list(UserManagementService._users_db.keys())
+        start = (page - 1) * page_size
+        end = start + page_size
+        
+        users = []
+        for user_id in user_ids[start:end]:
+            data = UserManagementService._users_db[user_id]
+            users.append(User(
+                user_id=user_id,
+                username=data['username'],
+                email=data['email'],
+                birth_date=data['birth_date'],
+                status=data['status'],
+                type=data['type']
+            ))
+        
+        return UserList(
+            users=users,
+            total_count=len(user_ids),
+            page=page,
+            page_size=page_size
+        )
+    
 # 继续 soap_api/views.py
 application1 = Application([ItemService],
     tns='spyne.item.api',
@@ -66,3 +131,12 @@ application3 = Application(
 )
 
 calculator_app = csrf_exempt(DjangoApplication(application3))
+
+application4 = Application(
+    [UserManagementService],
+    tns='spyne.examples.user_management',
+    in_protocol=Soap11(validator='lxml'),   # ← 实例，不是类
+    out_protocol=Soap11(),  # ← 实例
+)
+
+user_management_app = csrf_exempt(DjangoApplication(application4))
