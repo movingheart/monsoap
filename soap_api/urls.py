@@ -1,6 +1,6 @@
 # soap_api/urls.py
 from django.urls import path
-from .views import hello_app, item_app          # 这是 DjangoApplication 实例
+from .views import hello_app, item_app, calculator_app          # 这是 DjangoApplication 实例
 
 # DjangoApplication 自带 __call__(environ, start_response)，
 # 但 Django 的 path() 期望的是 (request, **kwargs) 签名的视图函数。
@@ -19,7 +19,12 @@ def item_entry(request):
     # 用 Django 的 WSGIRequest 桥接一下即可
     return item_app(request)
 
+@csrf_exempt
+def calculator_entry(request):
+    return calculator_app(request)
+
 urlpatterns = [
     path('hello/', soap_entry),          # 访问 /soap/hello 就进 SOAP
     path('item/', item_entry),          # 访问 /soap/item 就进 Item SOAP
+    path('calculator/', calculator_entry),          # 访问 /soap/calculator 就进 Calculator SOAP
 ]

@@ -1,5 +1,5 @@
 # soap_api/views.py
-from spyne import Application, rpc, ServiceBase, Unicode, Iterable, Integer
+from spyne import Application, rpc, ServiceBase, Unicode, Iterable, Integer, String
 from spyne.protocol.soap import Soap11
 from spyne.server.django import DjangoApplication
 from django.views.decorators.csrf import csrf_exempt
@@ -21,6 +21,24 @@ class HelloWorldService(ServiceBase):
         for i in range(times):
             yield f'Hello, {name}'
 
+class CalculatorService(ServiceBase):
+    """简单的计算器SOAP服务"""
+    
+    @rpc(Integer, Integer, _returns=Integer)
+    def add(ctx, a, b):
+        """加法运算"""
+        return a + b
+    
+    @rpc(Integer, Integer, _returns=Integer)
+    def subtract(ctx, a, b):
+        """减法运算"""
+        return a - b
+    
+    @rpc(String, _returns=String)
+    def say_hello(ctx, name):
+        """问候服务"""
+        return f"Hello, {name}!"
+
 # 继续 soap_api/views.py
 application1 = Application([ItemService],
     tns='spyne.item.api',
@@ -33,8 +51,18 @@ item_app = csrf_exempt(DjangoApplication(application1))
 application2 = Application(
     [HelloWorldService],
     tns='spyne.examples.hello',
-    in_protocol=Soap11(),   # ← 实例，不是类
+    in_protocol=Soap11(validator='lxml'),   # ← 实例，不是类
     out_protocol=Soap11(),  # ← 实例
 )
 
 hello_app = csrf_exempt(DjangoApplication(application2))
+
+
+application3 = Application(
+    [CalculatorService],
+    tns='spyne.examples.calculator',
+    in_protocol=Soap11(validator='lxml'),   # ← 实例，不是类
+    out_protocol=Soap11(),  # ← 实例
+)
+
+calculator_app = csrf_exempt(DjangoApplication(application3))
