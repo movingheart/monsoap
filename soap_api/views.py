@@ -104,39 +104,37 @@ class UserManagementService(ServiceBase):
             page_size=page_size
         )
     
-# 继续 soap_api/views.py
+# 商品服务
 application1 = Application([ItemService],
     tns='spyne.item.api',
     in_protocol=Soap11(validator='lxml'),
     out_protocol=Soap11()
 )
-
 item_app = csrf_exempt(DjangoApplication(application1))
 
+# 问候服务
 application2 = Application(
     [HelloWorldService],
     tns='spyne.examples.hello',
     in_protocol=Soap11(validator='lxml'),   # ← 实例，不是类
     out_protocol=Soap11(),  # ← 实例
 )
-
 hello_app = csrf_exempt(DjangoApplication(application2))
 
-
+# 计算器服务
 application3 = Application(
     [CalculatorService],
     tns='spyne.examples.calculator',
     in_protocol=Soap11(validator='lxml'),   # ← 实例，不是类
     out_protocol=Soap11(),  # ← 实例
 )
-
 calculator_app = csrf_exempt(DjangoApplication(application3))
 
+# 用户管理服务
 application4 = Application(
     [UserManagementService],
     tns='spyne.examples.user_management',
     in_protocol=Soap11(validator='lxml'),   # ← 实例，不是类
     out_protocol=Soap11(),  # ← 实例
 )
-
 user_management_app = csrf_exempt(DjangoApplication(application4))
